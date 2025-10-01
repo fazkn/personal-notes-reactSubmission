@@ -1,7 +1,12 @@
-import React from 'react';
-import NoteList from './NoteList';
-import NoteInput from './NoteInput';
-import { getInitialData, showFormattedDate } from '../utils';
+import React from "react";
+import { Routes, Route } from 'react-router-dom';
+import NoteNavigation from './NoteNavigation';
+import NoteHomePage from '../pages/NoteHomePage';
+import NoteSearchPage from '../pages/NoteSearchPage';
+import NoteArchivePage from '../pages/NoteArchivePage';
+import NoteDetailPage from '../pages/NoteDetailPage';
+import ErrorPage from '../pages/ErrorPage';
+import { getInitialData } from "../utils/index";
 
 class NoteApp extends React.Component {
     constructor(props) {
@@ -16,50 +21,68 @@ class NoteApp extends React.Component {
     }
 
     onDeleteHandler(id) {
-        const notes = this.state.notes.filter(note => note.id !== id);
-        this.setState({ notes });
+        this.setState((prevState) => ({
+            notes: prevState.notes.filter((note) => note.id !== id),
+        }));
     }
 
     onArchiveHandler(id) {
-        const notes = this.state.notes.map(note => {
-            if (note.id === id) {
-                return { ...note, archived: !note.archived };
-            }
-            return note;
-        });
-        this.setState({ notes });
+        this.setState((prevState) => ({
+            notes: prevState.notes.map((note) => note.id === id ? {...note, archived: !note.archived } : note ),
+        }));
     }
 
     onAddNoteHandler({ title, body }) {
-        this.setState((prevState) => {
-            return {
-                notes: [
-                    ...prevState.notes,
-                    { id: +new Date(), title, body, createdAt: new Date().toISOString(), archived: false },
-                ],
-            }
-        });
+        this.setState((prevState) => ({
+            notes: [
+                ...prevState.notes,
+                { id: 'notes-' + +new Date(), title, body, createdAt: new Date().toISOString(), archived: false },
+            ],
+        }));
     }
 
     render() {
         return (
-            <div className='note-app'>
-                <h1>Aplikasi Catatan Probadi</h1>
-                <NoteInput addNote={this.onAddNoteHandler} />
-
-                <h2>Catatan yang Sudah Dibuat</h2>
-                <NoteList
-                    notes={this.state.notes.filter(note => !note.archived)}
-                    onDelete={this.onDeleteHandler}
-                    onArchive={this.onArchiveHandler}
+            <div className="note-app">
+              <NoteNavigation />
+              <Routes>
+                <Route 
+                  path="/" 
+                  element={
+                    <NoteHomePage
+                      notes={this.state.notes.filter((note) => !note.archived)}
+                      onDelete={this.onDeleteHandler}
+                      onArchive={this.onArchiveHandler}
+                      onAddNote={this.onAddNoteHandler}
+                    />}
                 />
-
-                <h2>Catatan yang Diarsipkan</h2>
-                <NoteList
-                    notes={this.state.notes.filter(note => note.archived)}
-                    onDelete={this.onDeleteHandler}
-                    onArchive={this.onArchiveHandler}
+                <Route 
+                  path="/search"
+                  element={
+                    <NoteSearchPage
+                      notes={this.state.notes}
+                      onDelete={this.onDeleteHandler}
+                      onArchive={this.onArchiveHandler}
+                    />} />
+                <Route 
+                  path="/note/:id" 
+                  element={
+                    <NoteDetailPage
+                      notes={this.state.notes}
+                      onDelete={this.onDeleteHandler}
+                      onArchive={this.onArchiveHandler}
+                    />} 
                 />
+                <Route 
+                  path="/archive" 
+                  element={
+                    <NoteArchivePage
+                      notes={this.state.notes.filter((note) => note.archived)}
+                      onDelete={this.onDeleteHandler}
+                      onArchive={this.onArchiveHandler}
+                    />} />
+                <Route path="*" element={<ErrorPage />} />
+              </Routes>
             </div>
         );
     }

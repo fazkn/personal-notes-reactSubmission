@@ -4,6 +4,26 @@
   box-sizing: border-box;
 }
 
+nav {
+  background-color: #333;
+  padding: 12px 16px;
+}
+
+nav ul {
+  display: flex;
+  gap: 16px;
+  list-style: none;
+}
+
+nav a {
+  color: whitesmoke;
+  font-weight: bold;
+}
+
+nav a:hover {
+  color: #ffd700;
+}
+
 body {
   font-family: 'Inter', sans-serif;
   background-color: #202124;
@@ -185,4 +205,29 @@ input::placeholder, textarea::placeholder {
   .notes-list {
     grid-template-columns: repeat(4, 1fr);
   }
+}
+
+.note-detail {
+  max-width: 700px;
+  background-color: #202124;
+  margin: 24px auto;
+  padding: 16px;
+  border: 1px solid #aaaaaa;
+  border-radius: 8px;
+}
+
+.note-detail__title {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 8px 0;
+}
+
+.note-detail__date {
+  font-size: 12px;
+  color: #aaaaaa;
+  margin-bottom: 16px;
+}
+
+.note-detail__body {
+  font-size: 16px;
 }

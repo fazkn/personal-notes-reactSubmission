@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 
 class NoteInput extends React.Component {
     constructor(props) {
@@ -27,7 +28,16 @@ class NoteInput extends React.Component {
 
     onSubmitEventHandler(event) {
         event.preventDefault();
-        this.props.addNote(this.state);
+        if (!this.state.title.trim()) {
+            alert("Judul nggak boleh kosong!");
+            return;
+        }
+        this.props.onAddNote({
+            title: this.state.title,
+            body: this.state.body
+        });
+        this.setState({title: '', body: ''});
+        alert("Catatan berhasil ditambahkan!");
     }
 
     render() {
@@ -40,6 +50,10 @@ class NoteInput extends React.Component {
             </form>
         );
     }
+}
+
+NoteInput.propTypes = {
+    onAddNote: PropTypes.func.isRequired
 }
 
 export default NoteInput;
